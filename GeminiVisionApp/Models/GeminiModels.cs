@@ -10,6 +10,7 @@ public class ImageAnalysisRequest
     public byte[] ImageBytes { get; set; } = Array.Empty<byte>();
     public string MimeType { get; set; } = "image/png";
     public string FileName { get; set; } = string.Empty;
+    public List<ImageData> AdditionalImages { get; set; } = new();
 }
 
 /// <summary>
