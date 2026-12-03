@@ -112,6 +112,10 @@ public class GeminiVisionService : IGeminiVisionService
                         }
                     }
                 }
+            },
+            generationConfig = new
+            {
+                responseMimeType = "application/json"
             }
         };
 
@@ -243,3 +247,5 @@ public class GeminiVisionService : IGeminiVisionService
         return jsonResponse;
     }
 }
+
+
