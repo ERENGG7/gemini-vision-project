@@ -87,7 +87,9 @@ public class GeminiVisionService : IGeminiVisionService
             : request.ModelName.Trim();
 
         var prompt = string.IsNullOrWhiteSpace(request.Prompt)
-            ? "Опиши подробно какво се вижда на това изображение на български език."
+            ? "Опиши подробно какво се вижда на това изображение на български език.Разпознай всички обекти на изображението." +
+            " Върни JSON масив, в който всеки елемент има полета: "
+            +"\"name\" (име на обекта на български), \"confidence\" (число от 0 до 1) и \"description\" (кратко описание)."
             : request.Prompt.Trim();
 
         var base64Image = Convert.ToBase64String(request.ImageBytes);
