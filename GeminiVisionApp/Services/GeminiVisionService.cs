@@ -193,7 +193,38 @@ public class GeminiVisionService : IGeminiVisionService
             };
         }
     }
+    public async Task<List<ImageAnalysisResult>> CompareModelsAsync(
+        byte[] imageBytes,
+        string mimeType,
+        string prompt,
+        string[]? models = null,
+        CancellationToken cancellationToken = default)
+    {
+        models ??= new[] { "gemini-2.5-flash", "gemini-2.5-pro" };
+        var results = new List<ImageAnalysisResult>();
 
+        foreach (var model in models)
+        {
+            var result = await AnalyzeImageAsync(new ImageAnalysisRequest
+            {
+                ImageBytes = imageBytes,
+                MimeType = mimeType,
+                Prompt = prompt,
+                ModelName = model
+            }, cancellationToken);
+
+            results.Add(result);
+
+            _logger.LogInformation(
+                "Модел {Model}: {Ms} ms, {Length} символа, успех: {Success}",
+                model,
+                result.ElapsedMilliseconds,
+                result.Description?.Length ?? 0,
+                result.Success);
+        }
+
+        return results;
+    }
     public static string ExtractTextFromResponse(string jsonResponse)
     {
         if (string.IsNullOrWhiteSpace(jsonResponse))
