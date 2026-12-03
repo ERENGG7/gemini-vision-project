@@ -93,7 +93,32 @@ public class GeminiVisionService : IGeminiVisionService
             : request.Prompt.Trim();
 
         var base64Image = Convert.ToBase64String(request.ImageBytes);
+        // Списък с части: промпт + първо изображение + допълнителните изображения
+        var parts = new List<object>
+        {
+            new { text = prompt },
+            new { inline_data = new { mime_type = mimeType, data = base64Image } }
+        };
 
+        foreach (var extra in request.AdditionalImages)
+        {
+            var extraMime = string.IsNullOrWhiteSpace(extra.MimeType) ? "image/png" : extra.MimeType.Trim();
+            if (extraMime.Equals("image/jpg", StringComparison.OrdinalIgnoreCase))
+            {
+                extraMime = "image/jpeg";
+            }
+
+            if (extra.Bytes == null || extra.Bytes.Length == 0 || !SupportedMimeTypes.Contains(extraMime))
+            {
+                return new ImageAnalysisResult
+                {
+                    Success = false,
+                    ErrorMessage = "Второто изображение е празно или във формат, който не се поддържа."
+                };
+            }
+
+            parts.Add(new { inline_data = new { mime_type = extraMime, data = Convert.ToBase64String(extra.Bytes) } });
+        }
         // Формиране на JSON payload за generateContent
         var payload = new
         {
@@ -115,10 +140,9 @@ public class GeminiVisionService : IGeminiVisionService
                     }
                 }
             },
-            generationConfig = new
-            {
-                responseMimeType = "application/json"
-            }
+            generationConfig = request.AdditionalImages.Count > 0
+                ? new Dictionary<string, object>()
+                : new Dictionary<string, object> { ["responseMimeType"] = "application/json" }
         };
 
         var jsonPayload = JsonSerializer.Serialize(payload, new JsonSerializerOptions
